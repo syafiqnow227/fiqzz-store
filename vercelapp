@@ -1,0 +1,936 @@
+index.html
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080e1a">
+  <title>FIQZZ STORE - Digital Marketplace</title>
+  <meta name="description" content="FIQZZ STORE - Toko APK dan akun digital.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <a href="#" class="brand" onclick="showPage('home')">
+    <span class="brand-icon">F</span>
+    <span>FIQZZ <b>STORE</b></span>
+  </a>
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <nav id="navigation">
+    <button onclick="showPage('home')">Beranda</button>
+    <button onclick="showPage('apk')">Toko APK</button>
+    <button onclick="showPage('akun')">Toko Akun</button>
+    <button onclick="showPage('dashboard')">Dashboard</button>
+    <button onclick="showPage('cart')">Keranjang <span id="cart-count">0</span></button>
+    <button onclick="showPage('admin')">Admin</button>
+  </nav>
+</header>
+
+<main>
+  <section id="home" class="page active">
+    <div class="hero">
+      <span class="eyebrow">DIGITAL MARKETPLACE</span>
+      <h1>Upgrade Dunia Digitalmu.</h1>
+      <p>Temukan APK dan akun digital favoritmu dengan mudah di FIQZZ STORE.</p>
+      <button class="primary-btn" onclick="showPage('apk')">Mulai Belanja →</button>
+      <div class="hero-stats">
+        <div><strong>APK</strong><small>Aplikasi digital</small></div>
+        <div><strong>AKUN</strong><small>Akun digital</small></div>
+        <div><strong>AMAN</strong><small>Verifikasi admin</small></div>
+      </div>
+    </div>
+
+    <div class="section-heading">
+      <div><span class="eyebrow">KATEGORI</span><h2>Pilih Toko</h2></div>
+    </div>
+    <div class="category-grid">
+      <button class="category-card" onclick="showPage('apk')">
+        <span class="category-icon">📱</span>
+        <h3>Toko APK</h3>
+        <p>Aplikasi dan software digital.</p>
+        <span class="category-link">Lihat APK →</span>
+      </button>
+      <button class="category-card" onclick="showPage('akun')">
+        <span class="category-icon">🔑</span>
+        <h3>Toko Akun</h3>
+        <p>Akun digital dan lisensi resmi.</p>
+        <span class="category-link">Lihat Akun →</span>
+      </button>
+    </div>
+
+    <div class="section-heading">
+      <div><span class="eyebrow">PILIHAN</span><h2>Produk Terbaru</h2></div>
+    </div>
+    <div id="featured-products" class="product-grid"></div>
+  </section>
+
+  <section id="apk" class="page">
+    <div class="page-banner">
+      <span class="category-icon">📱</span>
+      <div><span class="eyebrow">DIGITAL APPLICATION</span><h1>Toko APK</h1>
+      <p>Kumpulan aplikasi digital pilihan.</p></div>
+    </div>
+    <div id="apk-products" class="product-grid"></div>
+  </section>
+
+  <section id="akun" class="page">
+    <div class="page-banner">
+      <span class="category-icon">🔑</span>
+      <div><span class="eyebrow">DIGITAL ACCOUNT</span><h1>Toko Akun</h1>
+      <p>Akun digital dan lisensi yang sah untuk diperjualbelikan.</p></div>
+    </div>
+    <div id="akun-products" class="product-grid"></div>
+  </section>
+
+  <section id="detail" class="page">
+    <button class="back-btn" onclick="history.back();showPage('home')">← Kembali</button>
+    <div id="detail-content"></div>
+  </section>
+
+  <section id="cart" class="page">
+    <span class="eyebrow">YOUR SHOPPING CART</span>
+    <h1>Keranjang Belanja</h1>
+    <div id="cart-content"></div>
+  </section>
+
+  <section id="checkout" class="page">
+    <span class="eyebrow">ORDER CHECKOUT</span>
+    <h1>Checkout</h1>
+    <div id="checkout-content"></div>
+  </section>
+
+  <section id="dashboard" class="page">
+    <span class="eyebrow">CUSTOMER AREA</span>
+    <h1>Dashboard Terima Data</h1>
+    <p class="muted">Tempat melihat riwayat pesanan dan produk yang telah diterima.</p>
+    <div class="login-panel">
+      <div class="avatar">👤</div>
+      <h3>Akun Pelanggan</h3>
+      <p id="customer-email">Kamu belum login.</p>
+      <button class="google-btn" onclick="customerLogin()">G &nbsp; Login dengan Google</button>
+      <small>Login Google asli memerlukan konfigurasi Firebase.</small>
+    </div>
+    <div id="customer-orders"></div>
+  </section>
+
+  <section id="admin" class="page">
+    <span class="eyebrow">STORE MANAGEMENT</span>
+    <h1>Panel Admin</h1>
+    <div class="login-panel">
+      <div class="avatar">🛡️</div>
+      <h3>Admin FIQZZ STORE</h3>
+      <p>Admin utama: syafiqnow227@gmail.com</p>
+      <button class="google-btn" onclick="adminLogin()">Login Admin (Demo)</button>
+      <small>Login ini belum mengamankan akses. Google OAuth harus dikonfigurasi di server.</small>
+    </div>
+    <div id="admin-content" class="hidden">
+      <h2>Pesanan Masuk</h2>
+      <div id="admin-orders"></div>
+      <h2>Tambah Produk</h2>
+      <form id="product-form" class="form-panel">
+        <label>Nama produk<input id="new-name" required placeholder="Nama produk"></label>
+        <label>Kategori<select id="new-category"><option value="APK">APK</option><option value="Akun">Akun</option></select></label>
+        <label>Harga (Rupiah)<input id="new-price" type="number" min="1" required></label>
+        <label>Deskripsi<textarea id="new-description" required></textarea></label>
+        <label>URL foto produk<input id="new-image" type="url" placeholder="https://..."></label>
+        <button class="primary-btn">Tambah Produk</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="brand"><span class="brand-icon">F</span> FIQZZ STORE</div>
+  <p>Digital Marketplace · © 2026</p>
+  <p>Belanja digital dengan lebih mudah.</p>
+</footer>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
+style.css
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg: #080e1a;
+  --surface: #111d30;
+  --surface2: #172943;
+  --blue: #1677ef;
+  --blue-light: #60a5fa;
+  --text: #edf4ff;
+  --muted: #91a7c5;
+  --border: #253a57;
+  --green: #4ade80;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+a { text-decoration: none; color: inherit; }
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(8,14,26,.95);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid var(--border);
+  padding: 15px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: .5px;
+}
+
+.brand b { color: var(--blue-light); }
+
+.brand-icon {
+  background: var(--blue);
+  width: 39px;
+  height: 39px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: white;
+}
+
+nav { display: flex; gap: 5px; flex-wrap: wrap; }
+
+nav button, .back-btn {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  padding: 9px 12px;
+  border-radius: 8px;
+}
+
+nav button:hover, .back-btn:hover {
+  background: var(--surface2);
+  color: white;
+}
+
+#cart-count {
+  background: var(--blue);
+  color: white;
+  padding: 2px 6px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.menu-btn { display: none; }
+
+main {
+  width: min(1120px, 90%);
+  margin: 35px auto 65px;
+  min-height: 60vh;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+.hero {
+  background:
+    radial-gradient(circle at 85% 20%, #2563eb55, transparent 35%),
+    linear-gradient(130deg,#12366a,#101d34 70%);
+  border: 1px solid #284b79;
+  border-radius: 22px;
+  padding: 65px 7%;
+  margin-bottom: 45px;
+  overflow: hidden;
+}
+
+.eyebrow {
+  color: var(--blue-light);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.hero h1 {
+  font-size: clamp(32px,6vw,58px);
+  max-width: 650px;
+  line-height: 1.12;
+  margin: 17px 0;
+  font-weight: 900;
+}
+
+.hero p, .page-banner p {
+  color: #c0d0e6;
+  max-width: 570px;
+  margin-bottom: 23px;
+}
+
+.primary-btn {
+  background: var(--blue);
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 19px;
+  font-weight: 750;
+  transition: .2s;
+}
+
+.primary-btn:hover { background: #328aff; transform: translateY(-2px); }
+
+.hero-stats {
+  display: flex;
+  gap: 45px;
+  margin-top: 45px;
+}
+
+.hero-stats div { display: flex; flex-direction: column; }
+.hero-stats strong { font-size: 20px; }
+.hero-stats small { color: #a8c0e0; font-size: 12px; }
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 35px 0 18px;
+}
+
+h1 { font-size: clamp(27px,4vw,38px); margin: 7px 0 14px; }
+h2 { font-size: 24px; margin-top: 5px; }
+h3 { font-size: 17px; }
+
+.category-grid, .product-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 17px;
+}
+
+.category-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 24px;
+  text-align: left;
+  color: var(--text);
+  border-radius: 15px;
+  transition: .2s;
+}
+
+.category-card:hover, .product-card:hover {
+  border-color: var(--blue-light);
+  transform: translateY(-3px);
+}
+
+.category-icon { font-size: 35px; }
+.category-card h3 { margin: 10px 0 4px; }
+.category-card p, .muted { color: var(--muted); font-size: 13px; }
+.category-link { display: block; color: var(--blue-light); margin-top: 16px; font-weight: 700; }
+
+.product-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+
+.product-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: .2s;
+}
+
+.product-image {
+  width: 100%;
+  height: 175px;
+  object-fit: cover;
+  background: var(--surface2);
+  display: grid;
+  place-items: center;
+  font-size: 55px;
+}
+
+.product-info { padding: 15px; }
+.product-info h3 { margin: 8px 0 5px; }
+.price { color: var(--blue-light); font-weight: 850; font-size: 18px; margin: 10px 0; }
+.tag {
+  display: inline-block;
+  background: #19385b;
+  color: #9acbff;
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 800;
+  border-radius: 20px;
+}
+
+.card-actions { display: flex; gap: 7px; }
+.card-actions button { flex: 1; }
+
+.secondary-btn {
+  background: var(--surface2);
+  border: 1px solid #304967;
+  color: #c5dcfa;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.page-banner {
+  background: linear-gradient(120deg,#153b70,#101d32);
+  border: 1px solid var(--border);
+  padding: 25px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+.detail-image {
+  width: 100%;
+  height: 330px;
+  object-fit: cover;
+  border-radius: 15px;
+  background: var(--surface2);
+}
+
+.detail-panel, .form-panel, .login-panel, .order-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: 14px;
+}
+
+.detail-panel p { color: var(--muted); margin: 12px 0; }
+
+.info-list { margin: 18px 0; }
+.info-list li { list-style: none; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+
+.action-row { display: flex; gap: 10px; margin-top: 20px; }
+.action-row button { flex: 1; }
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px;
+  border-bottom: 1px solid var(--border);
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px 0;
+  font-weight: 800;
+  font-size: 19px;
+}
+
+.form-panel { display: grid; gap: 15px; margin-top: 20px; }
+.form-panel label { display: grid; gap: 7px; font-size: 13px; color: #b9cee9; }
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  color: white;
+  background: #0a1424;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+textarea { min-height: 100px; resize: vertical; }
+
+.login-panel {
+  max-width: 480px;
+  margin: 20px 0;
+  text-align: center;
+}
+
+.login-panel small { display: block; color: var(--muted); margin-top: 13px; font-size: 11px; }
+.avatar { font-size: 35px; margin-bottom: 10px; }
+
+.google-btn {
+  width: 100%;
+  background: white;
+  color: #222;
+  border: 0;
+  padding: 12px;
+  border-radius: 9px;
+  font-weight: 750;
+  margin-top: 15px;
+}
+
+.order-card { margin: 13px 0; }
+.order-header { display: flex; justify-content: space-between; gap: 10px; }
+.status { color: #facc15; font-size: 12px; font-weight: 750; }
+.status.success { color: var(--green); }
+
+.empty-state {
+  text-align: center;
+  padding: 35px 15px;
+  color: var(--muted);
+  background: var(--surface);
+  border-radius: 13px;
+}
+
+.hidden { display: none !important; }
+
+footer {
+  background: #0c1728;
+  border-top: 1px solid var(--border);
+  padding: 35px 6%;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+footer .brand { justify-content: center; color: white; margin-bottom: 10px; }
+
+.toast {
+  position: fixed;
+  bottom: 25px;
+  right: 20px;
+  background: #1d4779;
+  color: white;
+  padding: 13px 19px;
+  border-radius: 10px;
+  box-shadow: 0 5px 25px #0008;
+  z-index: 100;
+  opacity: 0;
+  transform: translateY(15px);
+  transition: .25s;
+  pointer-events: none;
+  max-width: 90%;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media(max-width:760px) {
+  .header { padding: 12px 5%; flex-wrap: wrap; }
+  .menu-btn { display: block; background: var(--surface2); border: 0; color: white; padding: 8px 12px; border-radius: 8px; }
+  nav { display: none; width: 100%; flex-direction: column; }
+  nav.open { display: flex; }
+  nav button { text-align: left; }
+  main { width: 91%; margin-top: 22px; }
+  .hero { padding: 40px 23px; }
+  .hero-stats { gap: 22px; }
+  .category-grid { gap: 10px; }
+  .category-card { padding: 16px; }
+  .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .product-image { height: 130px; }
+  .detail-layout { grid-template-columns: 1fr; gap: 15px; }
+  .detail-image { height: 250px; }
+}
+
+@media(max-width:380px) {
+  .product-grid { grid-template-columns: 1fr; }
+  .hero-stats { gap: 12px; }
+}
+script.js
+
+const ADMIN_EMAIL = "syafiqnow227@gmail.com";
+
+const defaultProducts = [
+  {
+    id: 1,
+    name: "APK Premium",
+    category: "APK",
+    price: 15000,
+    description: "Aplikasi digital premium dengan fitur unggulan.",
+    image: "",
+    stock: 20,
+    version: "1.0",
+    platform: "Android",
+    contents: "File APK dan panduan instalasi."
+  },
+  {
+    id: 2,
+    name: "APK Utility",
+    category: "APK",
+    price: 10000,
+    description: "Aplikasi produktivitas untuk kebutuhan sehari-hari.",
+    image: "",
+    stock: 15,
+    version: "1.0",
+    platform: "Android",
+    contents: "File APK dan panduan penggunaan."
+  },
+  {
+    id: 3,
+    name: "Akun Digital Premium",
+    category: "Akun",
+    price: 25000,
+    description: "Akun digital resmi yang memiliki izin untuk dipindahtangankan.",
+    image: "",
+    stock: 10,
+    version: "-",
+    platform: "Digital",
+    contents: "Data akses akun diberikan setelah pembayaran disetujui."
+  },
+  {
+    id: 4,
+    name: "Lisensi Digital",
+    category: "Akun",
+    price: 35000,
+    description: "Produk lisensi digital resmi dan dapat ditransfer.",
+    image: "",
+    stock: 8,
+    version: "-",
+    platform: "Digital",
+    contents: "Informasi aktivasi dan lisensi."
+  }
+];
+
+const read = (key, fallback) => {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+let products = read("fiqzz_products", defaultProducts);
+let cart = read("fiqzz_cart", []);
+let orders = read("fiqzz_orders", []);
+let currentProduct = null;
+let adminDemo = false;
+
+function saveData() {
+  localStorage.setItem("fiqzz_products", JSON.stringify(products));
+  localStorage.setItem("fiqzz_cart", JSON.stringify(cart));
+  localStorage.setItem("fiqzz_orders", JSON.stringify(orders));
+}
+
+function rupiah(value) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(value);
+}
+
+function notify(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
+}
+
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.remove("active");
+  });
+
+  const target = document.getElementById(page);
+  if (target) target.classList.add("active");
+
+  document.getElementById("navigation").classList.remove("open");
+
+  if (page === "home") renderFeatured();
+  if (page === "apk") renderCategory("APK");
+  if (page === "akun") renderCategory("Akun");
+  if (page === "cart") renderCart();
+  if (page === "dashboard") renderCustomer();
+  if (page === "admin") renderAdmin();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleMenu() {
+  document.getElementById("navigation").classList.toggle("open");
+}
+
+function productCard(product) {
+  const image = product.image
+    ? `<img class="product-image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" onerror="this.outerHTML='<div class=product-image>📦</div>'">`
+    : `<div class="product-image">${product.category === "APK" ? "📱" : "🔑"}</div>`;
+
+  return `
+    <article class="product-card">
+      ${image}
+      <div class="product-info">
+        <span class="tag">${escapeHTML(product.category)}</span>
+        <h3>${escapeHTML(product.name)}</h3>
+        <p class="muted">${escapeHTML(product.description)}</p>
+        <div class="price">${rupiah(product.price)}</div>
+        <div class="card-actions">
+          <button class="secondary-btn" onclick="showDetail(${product.id})">Detail</button>
+          <button class="primary-btn" onclick="addToCart(${product.id})">Beli</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function renderFeatured() {
+  document.getElementById("featured-products").innerHTML =
+    products.slice(0, 6).map(productCard).join("") ||
+    '<div class="empty-state">Belum ada produk.</div>';
+}
+
+function renderCategory(category) {
+  const filtered = products.filter(p => p.category === category);
+  const element = document.getElementById(
+    category === "APK" ? "apk-products" : "akun-products"
+  );
+
+  element.innerHTML = filtered.length
+    ? filtered.map(productCard).join("")
+    : '<div class="empty-state">Belum ada produk di kategori ini.</div>';
+}
+
+function showDetail(id) {
+  const product = products.find(p => p.id === id);
+  if (!product) return;
+
+  currentProduct = product;
+
+  const picture = product.image
+    ? `<img class="detail-image" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}">`
+    : `<div class="detail-image" style="display:grid;place-items:center;font-size:100px">${product.category === "APK" ? "📱" : "🔑"}</div>`;
+
+  document.getElementById("detail-content").innerHTML = `
+    <div class="detail-layout">
+      <div>${picture}</div>
+      <div class="detail-panel">
+        <span class="tag">${escapeHTML(product.category)}</span>
+        <h1>${escapeHTML(product.name)}</h1>
+        <div class="price">${rupiah(product.price)}</div>
+        <p>${escapeHTML(product.description)}</p>
+
+        <ul class="info-list">
+          <li><b>Kategori:</b> ${escapeHTML(product.category)}</li>
+          <li><b>Platform:</b> ${escapeHTML(product.platform)}</li>
+          <li><b>Versi:</b> ${escapeHTML(product.version)}</li>
+          <li><b>Stok:</b> ${product.stock}</li>
+          <li><b>Pengiriman:</b> Dashboard Terima Data</li>
+        </ul>
+
+        <h3>Informasi isi produk</h3>
+        <p>${escapeHTML(product.contents)}</p>
+
+        ${
+          product.category === "Akun"
+          ? '<p class="muted">Data login rahasia hanya diberikan kepada pembeli yang telah diverifikasi.</p>'
+          : '<p class="muted">File APK dan informasi unduhan tersedia setelah pembayaran disetujui.</p>'
+        }
+
+        <div class="action-row">
+          <button class="secondary-btn" onclick="showPage('${product.category === "APK" ? "apk" : "akun"}')">Kembali</button>
+          <button class="primary-btn" onclick="addToCart(${product.id});showPage('cart')">Beli Sekarang</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  showPage("detail");
+}
+
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+
+  if (!product || product.stock <= 0) {
+    notify("Produk tidak tersedia.");
+    return;
+  }
+
+  cart.push({ ...product });
+  saveData();
+  updateCartCount();
+  notify("Produk berhasil ditambahkan ke keranjang.");
+}
+
+function updateCartCount() {
+  document.getElementById("cart-count").textContent = cart.length;
+}
+
+function renderCart() {
+  const container = document.getElementById("cart-content");
+
+  if (!cart.length) {
+    container.innerHTML = '<div class="empty-state">🛒<h3>Keranjang masih kosong</h3><p>Silakan pilih produk terlebih dahulu.</p></div>';
+    return;
+  }
+
+  const total = cart.reduce((sum, p) => sum + p.price, 0);
+
+  container.innerHTML = `
+    <div class="form-panel">
+      ${cart.map((p, index) => `
+        <div class="cart-item">
+          <div>
+            <b>${escapeHTML(p.name)}</b>
+            <p class="muted">${escapeHTML(p.category)}</p>
+            <strong class="price">${rupiah(p.price)}</strong>
+          </div>
+          <button class="secondary-btn" onclick="removeCart(${index})">Hapus</button>
+        </div>
+      `).join("")}
+      <div class="total-row"><span>Total</span><span>${rupiah(total)}</span></div>
+      <button class="primary-btn" onclick="startCheckout()">Lanjut Checkout →</button>
+    </div>
+  `;
+}
+
+function removeCart(index) {
+  cart.splice(index, 1);
+  saveData();
+  updateCartCount();
+  renderCart();
+}
+
+function startCheckout() {
+  if (!cart.length) return notify("Keranjang masih kosong.");
+
+  notify("Login Google pelanggan perlu diaktifkan sebelum checkout produksi.");
+}
+
+function customerLogin() {
+  notify("Google Login belum dikonfigurasi. Hubungkan Firebase Authentication terlebih dahulu.");
+}
+
+function renderCustomer() {
+  document.getElementById("customer-orders").innerHTML = `
+    <div class="empty-state">
+      <h3>Dashboard Terima Data</h3>
+      <p>Login Google diperlukan untuk melihat pesanan pribadi.</p>
+      <p class="muted">Riwayat dan produk akan tampil setelah backend aktif.</p>
+    </div>
+  `;
+}
+
+function adminLogin() {
+  const confirmed = confirm(
+    "Ini hanya membuka panel DEMO di browser. Ini BUKAN login aman dan tidak boleh digunakan di website publik. Lanjutkan?"
+  );
+
+  if (!confirmed) return;
+
+  adminDemo = true;
+  document.getElementById("admin-content").classList.remove("hidden");
+  renderAdmin();
+
+  notify("Mode demo admin aktif di browser ini saja.");
+}
+
+function renderAdmin() {
+  if (!adminDemo) return;
+
+  const container = document.getElementById("admin-orders");
+
+  if (!orders.length) {
+    container.innerHTML = '<div class="empty-state">Belum ada pesanan demo.</div>';
+  } else {
+    container.innerHTML = orders.map(order => `
+      <div class="order-card">
+        <div class="order-header">
+          <b>Pesanan #${order.id}</b>
+          <span class="status ${order.status === "Disetujui" ? "success" : ""}">${escapeHTML(order.status)}</span>
+        </div>
+        <p class="muted">${escapeHTML(order.email)}</p>
+        <p>${order.items.map(p => escapeHTML(p.name)).join(", ")}</p>
+        <b>${rupiah(order.total)}</b>
+        <p class="muted">Bukti pembayaran: ${order.proof ? "Nama file tercatat (demo)" : "Belum ada"}</p>
+        ${
+          order.status === "Menunggu verifikasi"
+          ? `<button class="primary-btn" onclick="approveDemo(${order.id})">Setujui (Demo)</button>`
+          : ""
+        }
+      </div>
+    `).join("");
+  }
+}
+
+function approveDemo(id) {
+  const order = orders.find(o => o.id === id);
+  if (!order) return;
+
+  order.status = "Disetujui";
+  saveData();
+  renderAdmin();
+
+  notify("Status demo diubah. Belum ada produk sungguhan yang dikirim.");
+}
+
+document.getElementById("product-form").addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (!adminDemo) {
+    notify("Mode admin demo belum dibuka.");
+    return;
+  }
+
+  const name = document.getElementById("new-name").value.trim();
+  const category = document.getElementById("new-category").value;
+  const price = Number(document.getElementById("new-price").value);
+  const description = document.getElementById("new-description").value.trim();
+  const image = document.getElementById("new-image").value.trim();
+
+  if (!name || price <= 0 || !description) {
+    notify("Lengkapi informasi produk.");
+    return;
+  }
+
+  products.push({
+    id: Date.now(),
+    name,
+    category,
+    price,
+    description,
+    image,
+    stock: 10,
+    version: "-",
+    platform: category === "APK" ? "Android" : "Digital",
+    contents: "Informasi produk akan disediakan setelah pembelian."
+  });
+
+  localStorage.setItem("fiqzz_products", JSON.stringify(products));
+
+  event.target.reset();
+  renderAdmin();
+  renderFeatured();
+
+  notify("Produk demo berhasil ditambahkan.");
+});
+
+renderFeatured();
+renderCategory("APK");
+renderCategory("Akun");
+updateCartCount();
+renderCart();
+renderCustomer();
